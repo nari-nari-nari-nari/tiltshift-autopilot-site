@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Scopes Autopilot — Creator Dashboard</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+body{font-family:Georgia,serif;margin:0;background:#102030;color:#e8e2d4}
+main{max-width:760px;margin:0 auto;padding:40px 24px}
+.card{background:#16293c;border:1px solid #2b4359;border-radius:16px;padding:24px;margin:20px 0}
+button{background:#e8e2d4;color:#102030;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;box-sizing:border-box;padding:11px;border-radius:8px;border:1px solid #2b4359;background:#0d1a29;color:#e8e2d4;margin:8px 0 16px}
+.step{color:#9fc6d8;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+#status{white-space:pre-wrap;line-height:1.7}
+a{color:#9fc6d8}.logo{width:64px;height:64px;border-radius:14px;vertical-align:middle}
+</style></head><body><main>
+<img class="logo" src="icon.png" alt="World Scopes Autopilot logo">
+<h1>Creator Dashboard</h1>
+<p>Connect your TikTok account, then send your own original landscape video to your TikTok drafts (sandbox) or publish it privately for review. Nothing is posted publicly without your approval.</p>
+
+<div class="card">
+<p class="step">Step 1 — Connect</p>
+<h2>Connect with TikTok</h2>
+<p>Scopes requested: <code>user.info.basic</code>, <code>video.upload</code>, <code>video.publish</code>.</p>
+<button id="connect">Connect with TikTok</button>
+<p id="account"></p>
+</div>
+
+<div class="card">
+<p class="step">Step 2 — Prepare</p>
+<h2>Choose your video</h2>
+<label>Video file (MP4)<br><input type="file" id="file" accept="video/mp4"></label>
+<label>Title<input type="text" id="title" value="Quiet Places to Slow Down"></label>
+<label><input type="checkbox" id="ai" checked> This video was generated with AI (disclosure)</label>
+</div>
+
+<div class="card">
+<p class="step">Step 3 — Send</p>
+<h2>Upload to TikTok</h2>
+<p>In the sandbox this sends the video to your TikTok inbox/drafts via <code>video.upload</code>. Direct Post (<code>video.publish</code>) is used only after app approval, with the privacy level you choose.</p>
+<button id="upload" disabled>Upload to TikTok drafts</button>
+<p id="status"></p>
+</div>
+<p><a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
+</main>
+<script>
+// Public configuration only. The client secret never lives in this page;
+// token exchange happens in the Cloudflare Worker (worker.js).
+const CONFIG = {
+  clientKey: "sbaweg990uokaj4oip",
+  redirectUri: "https://nari-nari-nari-nari.github.io/tiltshift-autopilot-site/",
+  workerBase: "https://world-scopes-tiktok-demo.koshogogogo.workers.dev"
+};
+const $ = id => document.getElementById(id);
+let accessToken = sessionStorage.getItem("tt_access_token") || "";
+
+$("connect").onclick = () => {
+  const state = Math.random().toString(36).slice(2);
+  sessionStorage.setItem("tt_state", state);
+  const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
+    client_key: CONFIG.clientKey,
+    scope: "user.info.basic,video.upload,video.publish",
+    response_type: "code",
+    redirect_uri: CONFIG.redirectUri,
+    state
+  });
+  location.href = url;
+};
+
+async function exchangeCode(code) {
+  $("status").textContent = "Authorization code received. Exchanging it for an access token…";
+  const r = await fetch(CONFIG.workerBase + "/oauth/exchange", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({code, redirect_uri: CONFIG.redirectUri})
+  });
+  const data = await r.json();
+  if (!r.ok || !data.access_token) throw new Error(data.error || "Token exchange failed");
+  accessToken = data.access_token;
+  sessionStorage.setItem("tt_access_token", accessToken);
+  history.replaceState({}, "", "app.html");
+  await showAccount();
+}
+
+async function showAccount() {
+  const r = await fetch(CONFIG.workerBase + "/user/info", {
+    headers: {Authorization: "Bearer " + accessToken}
+  });
+  const data = await r.json();
+  const u = data.user || {};
+  $("account").textContent = "Connected as " + (u.display_name || "") +
+    (u.username ? " (@" + u.username + ")" : "") + " — user.info.basic";
+  $("connect").textContent = "Reconnect with TikTok";
+  $("upload").disabled = false;
+  $("status").textContent = "Connected. Choose a video and upload it to your TikTok drafts.";
+}
+
+$("upload").onclick = async () => {
+  const file = $("file").files[0];
+  if (!file) { $("status").textContent = "Choose an MP4 file first."; return; }
+  $("upload").disabled = true;
+  try {
+    $("status").textContent = "Initializing upload (video.upload)…";
+    const init = await fetch(CONFIG.workerBase + "/upload/inbox/init", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", Authorization: "Bearer " + accessToken},
+      body: JSON.stringify({video_size: file.size, title: $("title").value,
+        ai_generated: $("ai").checked})
+    }).then(r => r.json());
+    if (!init.upload_url) throw new Error(init.error || "Upload init failed");
+    $("status").textContent = "Uploading video bytes…";
+    const put = await fetch(CONFIG.workerBase + "/upload/put?url=" +
+      encodeURIComponent(init.upload_url), {
+      method: "PUT",
+      headers: {"Content-Type": "video/mp4",
+        "Content-Range": "bytes 0-" + (file.size - 1) + "/" + file.size},
+      body: file
+    });
+    if (!put.ok) throw new Error("Upload failed: HTTP " + put.status);
+    $("status").textContent = "Done. The video was sent to your TikTok inbox/drafts" +
+      (init.publish_id ? " (publish_id: " + init.publish_id + ")" : "") +
+      ". Open TikTok to review and post it. In the sandbox, public posting is not available; " +
+      "after approval the same flow publishes with video.publish at your chosen privacy level.";
+  } catch (e) {
+    $("status").textContent = "Error: " + e.message;
+  } finally { $("upload").disabled = false; }
+};
+
+const params = new URLSearchParams(location.search);
+if (params.get("code")) {
+  if (params.get("state") !== sessionStorage.getItem("tt_state")) {
+    $("status").textContent = "State mismatch; please connect again.";
+  } else {
+    exchangeCode(params.get("code")).catch(e => $("status").textContent = "Error: " + e.message);
+  }
+} else if (accessToken) {
+  showAccount().catch(() => sessionStorage.removeItem("tt_access_token"));
+}
+</script></body></html>

@@ -19,5 +19,10 @@
 <p>The creator signs in with TikTok, grants the posting permission, and sets a daily schedule. The tool then publishes the creator's prepared videos at those times. No content is posted to any account other than the one that authorized it, and authorization can be revoked at any time in TikTok settings.</p>
 <h2>Contact</h2>
 <p>Questions about World Scopes Autopilot: <a href="mailto:hoshogogogo@gmail.com">hoshogogogo@gmail.com</a></p>
+<p><a href="app.html">Open the Creator Dashboard</a></p>
 <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
-</main></body></html>
+</main><script>
+// TikTok redirects the OAuth code to this registered root URI; hand it to the dashboard.
+const q=new URLSearchParams(location.search);
+if(q.get("code")) location.replace("app.html?"+q.toString());
+</script></body></html>
