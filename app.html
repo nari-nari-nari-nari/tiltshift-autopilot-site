@@ -14,12 +14,12 @@ a{color:#9fc6d8}.logo{width:64px;height:64px;border-radius:14px;vertical-align:m
 </style></head><body><main>
 <img class="logo" src="icon.png" alt="World Scopes Autopilot logo">
 <h1>Creator Dashboard</h1>
-<p>Connect your TikTok account, then send your own original landscape video to your TikTok drafts (sandbox) or publish it privately for review. Nothing is posted publicly without your approval.</p>
+<p>Connect your TikTok account, review your video details, then manually send your own original landscape video to your TikTok inbox/drafts. This tool does not publish publicly; you make the final posting decision in TikTok.</p>
 
 <div class="card">
 <p class="step">Step 1 — Connect</p>
 <h2>Connect with TikTok</h2>
-<p>Scopes requested: <code>user.info.basic</code>, <code>video.upload</code>, <code>video.publish</code>.</p>
+<p>Scopes requested: <code>user.info.basic</code> (show the connected account) and <code>video.upload</code> (send a reviewed video to your TikTok inbox/drafts).</p>
 <button id="connect">Connect with TikTok</button>
 <p id="account"></p>
 </div>
@@ -35,7 +35,7 @@ a{color:#9fc6d8}.logo{width:64px;height:64px;border-radius:14px;vertical-align:m
 <div class="card">
 <p class="step">Step 3 — Send</p>
 <h2>Upload to TikTok</h2>
-<p>In the sandbox this sends the video to your TikTok inbox/drafts via <code>video.upload</code>. Direct Post (<code>video.publish</code>) is used only after app approval, with the privacy level you choose.</p>
+<p>Review the file, title, and AI disclosure above. When you click the button, the video is sent to your TikTok inbox/drafts via <code>video.upload</code> for your final review in TikTok. It is not published publicly by this tool.</p>
 <button id="upload" disabled>Upload to TikTok drafts</button>
 <p id="status"></p>
 </div>
@@ -57,7 +57,7 @@ $("connect").onclick = () => {
   sessionStorage.setItem("tt_state", state);
   const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
     client_key: CONFIG.clientKey,
-    scope: "user.info.basic,video.upload,video.publish",
+    scope: "user.info.basic,video.upload",
     response_type: "code",
     redirect_uri: CONFIG.redirectUri,
     state,
@@ -118,8 +118,7 @@ $("upload").onclick = async () => {
     if (!put.ok) throw new Error("Upload failed: HTTP " + put.status);
     $("status").textContent = "Done. The video was sent to your TikTok inbox/drafts" +
       (init.publish_id ? " (publish_id: " + init.publish_id + ")" : "") +
-      ". Open TikTok to review and post it. In the sandbox, public posting is not available; " +
-      "after approval the same flow publishes with video.publish at your chosen privacy level.";
+      ". Open TikTok to review it in your inbox/drafts and decide whether to post it.";
   } catch (e) {
     $("status").textContent = "Error: " + e.message;
   } finally { $("upload").disabled = false; }
