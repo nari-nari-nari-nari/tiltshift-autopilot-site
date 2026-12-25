@@ -60,7 +60,8 @@ $("connect").onclick = () => {
     scope: "user.info.basic,video.upload,video.publish",
     response_type: "code",
     redirect_uri: CONFIG.redirectUri,
-    state
+    state,
+    disable_auto_auth: "1"
   });
   location.href = url;
 };
@@ -84,9 +85,10 @@ async function showAccount() {
     headers: {Authorization: "Bearer " + accessToken}
   });
   const data = await r.json();
-  const u = data.user || {};
-  $("account").textContent = "Connected as " + (u.display_name || "") +
-    (u.username ? " (@" + u.username + ")" : "") + " — user.info.basic";
+  const u = data.user || data?.data?.user || {};
+  const name = u.display_name || u.username || "your TikTok account";
+  $("account").textContent = "Connected as " + name +
+    (u.username && u.display_name ? " (@" + u.username + ")" : "") + " — user.info.basic";
   $("connect").textContent = "Reconnect with TikTok";
   $("upload").disabled = false;
   $("status").textContent = "Connected. Choose a video and upload it to your TikTok drafts.";
