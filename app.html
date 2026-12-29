@@ -73,7 +73,7 @@ async function exchangeCode(code) {
     body: JSON.stringify({code, redirect_uri: CONFIG.redirectUri})
   });
   const data = await r.json();
-  if (!r.ok || !data.access_token) throw new Error(data.error || "Token exchange failed");
+  if (!r.ok || !data.access_token) throw new Error((data.error||"Token exchange failed")+" "+(data.detail||""));
   accessToken = data.access_token;
   sessionStorage.setItem("tt_access_token", accessToken);
   history.replaceState({}, "", "app.html");
