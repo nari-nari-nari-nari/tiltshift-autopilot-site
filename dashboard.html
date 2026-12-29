@@ -73,8 +73,8 @@ async function exchangeCode(code) {
     body: JSON.stringify({code, redirect_uri: CONFIG.redirectUri})
   });
   const data = await r.json();
-  if (!r.ok || !data.access_token) throw new Error((data.error||"Token exchange failed")+" "+(data.detail||""));
-  accessToken = data.access_token;
+  if (!r.ok || (!data.access_token && !data.connected)) throw new Error((data.error||"Token exchange failed")+" "+(data.detail||""));
+  accessToken = data.access_token || "connected";
   sessionStorage.setItem("tt_access_token", accessToken);
   history.replaceState({}, "", "app.html");
   await showAccount();
@@ -85,7 +85,7 @@ async function showAccount() {
     headers: {Authorization: "Bearer " + accessToken}
   });
   const data = await r.json();
-  const u = data.user || data?.data?.user || {};
+  if (!r.ok || !(data.user || data?.data?.user)) throw new Error((data.error || "Not connected") + " " + (data.detail || "")); const u = data.user || data?.data?.user || {};
   const name = u.display_name || u.username || "your TikTok account";
   $("account").textContent = "Connected as " + name +
     (u.username && u.display_name ? " (@" + u.username + ")" : "") + " — user.info.basic";
@@ -131,7 +131,7 @@ if (params.get("code")) {
   } else {
     exchangeCode(params.get("code")).catch(e => $("status").textContent = "Error: " + e.message);
   }
-} else if (accessToken) {
+} else {
   showAccount().catch(() => sessionStorage.removeItem("tt_access_token"));
 }
 </script></body></html>
