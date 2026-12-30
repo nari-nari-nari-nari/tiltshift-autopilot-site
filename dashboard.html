@@ -100,7 +100,7 @@ $("connect").onclick = () => {
   sessionStorage.setItem("tt_state", state);
   const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
     client_key: CONFIG.clientKey,
-    scope: "user.info.basic,video.upload,video.publish",
+    scope: "user.info.basic,video.upload",
     response_type: "code",
     redirect_uri: CONFIG.redirectUri,
     state,
