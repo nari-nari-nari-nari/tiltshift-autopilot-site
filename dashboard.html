@@ -1,43 +1,79 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>World Scopes Autopilot — Creator Dashboard</title>
+<title>world scopes autopilot — Creator Dashboard</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
 body{font-family:Georgia,serif;margin:0;background:#102030;color:#e8e2d4}
 main{max-width:760px;margin:0 auto;padding:40px 24px}
 .card{background:#16293c;border:1px solid #2b4359;border-radius:16px;padding:24px;margin:20px 0}
-button{background:#e8e2d4;color:#102030;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer}
+button{background:#e8e2d4;color:#102030;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;margin:4px 8px 4px 0}
 button:disabled{opacity:.45;cursor:default}
-input[type=text]{width:100%;box-sizing:border-box;padding:11px;border-radius:8px;border:1px solid #2b4359;background:#0d1a29;color:#e8e2d4;margin:8px 0 16px}
+input[type=text],textarea,select{width:100%;box-sizing:border-box;padding:11px;border-radius:8px;border:1px solid #2b4359;background:#0d1a29;color:#e8e2d4;margin:8px 0 16px;font:inherit}
+label{display:block;margin:10px 0;line-height:1.6}
 .step{color:#9fc6d8;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
-#status{white-space:pre-wrap;line-height:1.7}
+#status,#publishStatus,#creatorInfo{white-space:pre-wrap;line-height:1.7}
 a{color:#9fc6d8}.logo{width:64px;height:64px;border-radius:14px;vertical-align:middle}
+.note{color:#bcd3de;font-size:.95rem;line-height:1.6}
 </style></head><body><main>
-<img class="logo" src="icon.png" alt="World Scopes Autopilot logo">
+<img class="logo" src="icon.png" alt="world scopes autopilot logo">
 <h1>Creator Dashboard</h1>
-<p>Connect your TikTok account, review your video details, then manually send your own original landscape video to your TikTok inbox/drafts. This tool does not publish publicly; you make the final posting decision in TikTok.</p>
+<p>Connect your TikTok account, review your video details, then either send your own original landscape video to your TikTok inbox/drafts for final review in TikTok, or — after reviewing every publishing setting below — publish it directly to TikTok. Nothing is published until you click the Publish button.</p>
 
 <div class="card">
 <p class="step">Step 1 — Connect</p>
 <h2>Connect with TikTok</h2>
-<p>Scopes requested: <code>user.info.basic</code> (show the connected account) and <code>video.upload</code> (send a reviewed video to your TikTok inbox/drafts).</p>
+<p>Scopes requested: <code>user.info.basic</code> (show the connected account), <code>video.upload</code> (send a reviewed video to your TikTok inbox/drafts), and <code>video.publish</code> (publish directly only when you confirm the settings below).</p>
 <button id="connect">Connect with TikTok</button>
+<button id="disconnect" disabled>Disconnect</button>
 <p id="account"></p>
 </div>
 
 <div class="card">
 <p class="step">Step 2 — Prepare</p>
 <h2>Choose your video</h2>
-<label>Video file (MP4)<br><input type="file" id="file" accept="video/mp4"></label>
+<label>Video file (MP4, up to 64 MB)<br><input type="file" id="file" accept="video/mp4"></label>
 <label>Title<input type="text" id="title" value="Quiet Places to Slow Down"></label>
-<label><input type="checkbox" id="ai" checked> This video was generated with AI (disclosure)</label>
+<label><input type="checkbox" id="ai" checked> This video was generated with AI (disclosure for drafts)</label>
 </div>
 
 <div class="card">
-<p class="step">Step 3 — Send</p>
-<h2>Upload to TikTok</h2>
-<p>Review the file, title, and AI disclosure above. When you click the button, the video is sent to your TikTok inbox/drafts via <code>video.upload</code> for your final review in TikTok. It is not published publicly by this tool.</p>
+<p class="step">Step 3 — Send to drafts</p>
+<h2>Upload to TikTok drafts</h2>
+<p>Review the file, title, and AI disclosure above. When you click the button, the video is sent to your TikTok inbox/drafts via <code>video.upload</code> for your final review in TikTok. It is not published publicly by this step.</p>
 <button id="upload" disabled>Upload to TikTok drafts</button>
 <p id="status"></p>
+</div>
+
+<div class="card">
+<p class="step">Step 4 — Publish directly</p>
+<h2>Publish to TikTok</h2>
+<p>Your current TikTok creator settings are loaded below. Review and choose every setting yourself; no privacy level is preselected, and interaction, commercial-content, and AI settings start off.</p>
+<div id="creatorInfo">Connect your TikTok account to load your creator settings.</div>
+<label>Caption (editable, up to 2,200 characters)
+<textarea id="caption" rows="4" maxlength="2200">Quiet Places to Slow Down</textarea></label>
+<label>Who can view this video? (required, no default)
+<select id="privacy">
+<option value="" selected>Choose a privacy level…</option>
+</select></label>
+<fieldset>
+<legend>Interactions (off by default)</legend>
+<label><input type="checkbox" id="allowComment"> Allow comments</label>
+<label><input type="checkbox" id="allowDuet"> Allow Duet</label>
+<label><input type="checkbox" id="allowStitch"> Allow Stitch</label>
+<p class="note" id="interactionNote"></p>
+</fieldset>
+<fieldset>
+<legend>Commercial content disclosure (off by default)</legend>
+<label><input type="checkbox" id="commercialDisclosure"> Disclose commercial content</label>
+<div id="commercialOptions" hidden>
+<label><input type="checkbox" id="brandOrganic"> Your brand — you are promoting yourself or your own business</label>
+<label><input type="checkbox" id="brandContent"> Branded content — you are promoting a third party or their product/service</label>
+<p class="note">If disclosure is on, choose at least one. Branded content cannot be posted as private (only you).</p>
+</div>
+</fieldset>
+<label><input type="checkbox" id="publishAi"> This video was generated with AI (AI-generated content label)</label>
+<label><input type="checkbox" id="musicConfirm"> Music usage confirmation: I confirm I have the right to use any music in this video, and I agree to TikTok's Music Usage Confirmation.</label>
+<button id="publish" disabled>Publish to TikTok</button>
+<p id="publishStatus"></p>
 </div>
 <p><a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
 </main>
@@ -51,19 +87,48 @@ const CONFIG = {
 };
 const $ = id => document.getElementById(id);
 let accessToken = sessionStorage.getItem("tt_access_token") || "";
+let creatorInfo = null;
+const PRIVACY_LABELS = {
+  PUBLIC_TO_EVERYONE: "Public — everyone",
+  MUTUAL_FOLLOW_FRIENDS: "Friends — followers you follow back",
+  FOLLOWER_OF_CREATOR: "Followers",
+  SELF_ONLY: "Private — only you"
+};
 
 $("connect").onclick = () => {
   const state = Math.random().toString(36).slice(2);
   sessionStorage.setItem("tt_state", state);
   const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
     client_key: CONFIG.clientKey,
-    scope: "user.info.basic,video.upload",
+    scope: "user.info.basic,video.upload,video.publish",
     response_type: "code",
     redirect_uri: CONFIG.redirectUri,
     state,
     disable_auto_auth: "1"
   });
   location.href = url;
+};
+
+$("disconnect").onclick = async () => {
+  $("disconnect").disabled = true;
+  try {
+    const r = await fetch(CONFIG.workerBase + "/oauth/revoke", {
+      method: "POST", headers: {Authorization: "Bearer " + accessToken}
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "Disconnect failed");
+    accessToken = ""; creatorInfo = null;
+    sessionStorage.removeItem("tt_access_token");
+    $("account").textContent = "";
+    $("creatorInfo").textContent = "Disconnected. Connect your TikTok account to load your creator settings.";
+    $("connect").textContent = "Connect with TikTok";
+    $("upload").disabled = true;
+    $("status").textContent = "Disconnected. TikTok access has been revoked and stored tokens deleted.";
+  } catch (e) {
+    $("status").textContent = "Error: " + e.message;
+    $("disconnect").disabled = false;
+  }
+  validatePublish();
 };
 
 async function exchangeCode(code) {
@@ -73,10 +138,11 @@ async function exchangeCode(code) {
     body: JSON.stringify({code, redirect_uri: CONFIG.redirectUri})
   });
   const data = await r.json();
-  if (!r.ok || (!data.access_token && !data.connected)) throw new Error((data.error||"Token exchange failed")+" "+(data.detail||""));
+  if (!r.ok || (!data.access_token && !data.connected))
+    throw new Error((data.error || "Token exchange failed") + " " + (data.detail || ""));
   accessToken = data.access_token || "connected";
   sessionStorage.setItem("tt_access_token", accessToken);
-  history.replaceState({}, "", "app.html");
+  history.replaceState({}, "", "dashboard.html");
   await showAccount();
 }
 
@@ -85,13 +151,104 @@ async function showAccount() {
     headers: {Authorization: "Bearer " + accessToken}
   });
   const data = await r.json();
-  if (!r.ok || !(data.user || data?.data?.user)) throw new Error((data.error || "Not connected") + " " + (data.detail || "")); const u = data.user || data?.data?.user || {};
+  if (!r.ok || !(data.user || data?.data?.user)) throw new Error(data.error || "Not connected");
+  const u = data.user || data?.data?.user || {};
   const name = u.display_name || u.username || "your TikTok account";
   $("account").textContent = "Connected as " + name +
     (u.username && u.display_name ? " (@" + u.username + ")" : "") + " — user.info.basic";
   $("connect").textContent = "Reconnect with TikTok";
+  $("disconnect").disabled = false;
   $("upload").disabled = false;
-  $("status").textContent = "Connected. Choose a video and upload it to your TikTok drafts.";
+  $("status").textContent = "Connected. Choose a video and upload it to your TikTok drafts, or review the Publish section below.";
+  await loadCreatorInfo();
+}
+
+async function loadCreatorInfo() {
+  const r = await fetch(CONFIG.workerBase + "/creator/info", {
+    method: "POST", headers: {Authorization: "Bearer " + accessToken}
+  });
+  const data = await r.json();
+  if (!r.ok || !data.creator) throw new Error(data.error || "Could not load creator settings");
+  creatorInfo = data.creator;
+  const lines = [
+    "Creator: " + (creatorInfo.creator_nickname || creatorInfo.creator_username || "your TikTok account") +
+      (creatorInfo.creator_username ? " (@" + creatorInfo.creator_username + ")" : ""),
+    "Maximum video duration: " + (creatorInfo.max_video_post_duration_sec || "—") + " seconds",
+    "Comments disabled by your TikTok settings: " + (creatorInfo.comment_disabled ? "yes" : "no"),
+    "Duet disabled by your TikTok settings: " + (creatorInfo.duet_disabled ? "yes" : "no"),
+    "Stitch disabled by your TikTok settings: " + (creatorInfo.stitch_disabled ? "yes" : "no")
+  ];
+  $("creatorInfo").textContent = lines.join("\n");
+  const privacy = $("privacy");
+  privacy.innerHTML = '<option value="" selected>Choose a privacy level…</option>';
+  for (const option of creatorInfo.privacy_level_options || []) {
+    const el = document.createElement("option");
+    el.value = option;
+    el.textContent = PRIVACY_LABELS[option] || option;
+    privacy.appendChild(el);
+  }
+  privacy.value = ""; // no default: the creator must choose
+  const disabledNotes = [];
+  for (const [id, disabled, label] of [
+    ["allowComment", creatorInfo.comment_disabled, "Comments"],
+    ["allowDuet", creatorInfo.duet_disabled, "Duet"],
+    ["allowStitch", creatorInfo.stitch_disabled, "Stitch"]
+  ]) {
+    $(id).checked = false; // off by default
+    $(id).disabled = !!disabled;
+    if (disabled) disabledNotes.push(label + " is disabled in your TikTok settings and cannot be enabled here.");
+  }
+  $("interactionNote").textContent = disabledNotes.join(" ");
+  validatePublish();
+}
+
+function publishProblems() {
+  const problems = [];
+  const file = $("file").files[0];
+  if (!accessToken || !creatorInfo) problems.push("connect and load creator settings");
+  if (!file) problems.push("choose a video file");
+  else if (file.size > 64 * 1024 * 1024) problems.push("choose a file up to 64 MB");
+  if (!$("caption").value.trim()) problems.push("enter a caption");
+  if ($("caption").value.length > 2200) problems.push("shorten the caption to 2,200 characters");
+  if (!$("privacy").value) problems.push("choose a privacy level");
+  if ($("commercialDisclosure").checked && !$("brandOrganic").checked && !$("brandContent").checked)
+    problems.push("choose Your brand and/or Branded content, or turn disclosure off");
+  if ($("brandContent").checked && $("privacy").value === "SELF_ONLY")
+    problems.push("branded content cannot be private — choose another privacy level");
+  if (!$("musicConfirm").checked) problems.push("confirm music usage rights");
+  return problems;
+}
+
+function validatePublish() {
+  $("commercialOptions").hidden = !$("commercialDisclosure").checked;
+  if (!$("commercialDisclosure").checked) {
+    $("brandOrganic").checked = false;
+    $("brandContent").checked = false;
+  }
+  const problems = publishProblems();
+  $("publish").disabled = problems.length > 0;
+  if (problems.length && accessToken)
+    $("publishStatus").textContent = "To publish: " + problems.join("; ") + ".";
+  else if (!problems.length)
+    $("publishStatus").textContent = "Ready. Nothing is published until you click Publish to TikTok.";
+}
+
+for (const id of ["file", "caption", "privacy", "allowComment", "allowDuet", "allowStitch",
+  "commercialDisclosure", "brandOrganic", "brandContent", "publishAi", "musicConfirm"]) {
+  $(id).addEventListener("input", validatePublish);
+  $(id).addEventListener("change", validatePublish);
+}
+$("title").addEventListener("input", () => { $("caption").value = $("title").value; validatePublish(); });
+
+async function putVideo(uploadUrl, file) {
+  const put = await fetch(CONFIG.workerBase + "/upload/put?url=" +
+    encodeURIComponent(uploadUrl), {
+    method: "PUT",
+    headers: {"Content-Type": "video/mp4",
+      "Content-Range": "bytes 0-" + (file.size - 1) + "/" + file.size},
+    body: file
+  });
+  if (!put.ok) throw new Error("Upload failed: HTTP " + put.status);
 }
 
 $("upload").onclick = async () => {
@@ -108,20 +265,46 @@ $("upload").onclick = async () => {
     }).then(r => r.json());
     if (!init.upload_url) throw new Error(init.error || "Upload init failed");
     $("status").textContent = "Uploading video bytes…";
-    const put = await fetch(CONFIG.workerBase + "/upload/put?url=" +
-      encodeURIComponent(init.upload_url), {
-      method: "PUT",
-      headers: {"Content-Type": "video/mp4",
-        "Content-Range": "bytes 0-" + (file.size - 1) + "/" + file.size},
-      body: file
-    });
-    if (!put.ok) throw new Error("Upload failed: HTTP " + put.status);
+    await putVideo(init.upload_url, file);
     $("status").textContent = "Done. The video was sent to your TikTok inbox/drafts" +
       (init.publish_id ? " (publish_id: " + init.publish_id + ")" : "") +
       ". Open TikTok to review it in your inbox/drafts and decide whether to post it.";
   } catch (e) {
     $("status").textContent = "Error: " + e.message;
   } finally { $("upload").disabled = false; }
+};
+
+$("publish").onclick = async () => {
+  const file = $("file").files[0];
+  if (publishProblems().length) { validatePublish(); return; }
+  $("publish").disabled = true;
+  try {
+    $("publishStatus").textContent = "Initializing direct publish (video.publish)…";
+    const disclosure = $("commercialDisclosure").checked;
+    const init = await fetch(CONFIG.workerBase + "/publish/init", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", Authorization: "Bearer " + accessToken},
+      body: JSON.stringify({
+        video_size: file.size,
+        title: $("caption").value.trim(),
+        privacy_level: $("privacy").value,
+        disable_comment: !$("allowComment").checked,
+        disable_duet: !$("allowDuet").checked,
+        disable_stitch: !$("allowStitch").checked,
+        brand_content_toggle: disclosure && $("brandContent").checked,
+        brand_organic_toggle: disclosure && $("brandOrganic").checked,
+        is_aigc: $("publishAi").checked
+      })
+    }).then(r => r.json());
+    if (!init.upload_url) throw new Error((init.error || "Publish init failed") + " " + (init.detail || ""));
+    $("publishStatus").textContent = "Uploading video bytes…";
+    await putVideo(init.upload_url, file);
+    $("publishStatus").textContent = "Uploaded. TikTok is processing your post" +
+      (init.publish_id ? " (publish_id: " + init.publish_id + ")" : "") +
+      ". Check your TikTok profile to confirm it appears with the settings you chose.";
+  } catch (e) {
+    $("publishStatus").textContent = "Error: " + e.message;
+  } finally { validatePublish(); }
 };
 
 const params = new URLSearchParams(location.search);
@@ -132,6 +315,7 @@ if (params.get("code")) {
     exchangeCode(params.get("code")).catch(e => $("status").textContent = "Error: " + e.message);
   }
 } else {
-  showAccount().catch(() => sessionStorage.removeItem("tt_access_token"));
+  showAccount().catch(() => { /* not connected yet */ });
 }
+validatePublish();
 </script></body></html>
