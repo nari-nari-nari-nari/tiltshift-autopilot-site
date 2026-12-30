@@ -25,5 +25,5 @@
 </main><script>
 // TikTok redirects the OAuth code to this registered root URI; hand it to the dashboard.
 const q=new URLSearchParams(location.search);
-if(q.get("code")) location.replace("dashboard.html?v=prod5&"+q.toString());
+if(q.get("code")) location.replace(((q.get("state")||"").startsWith("sandbox-")?"sandbox.html?":"dashboard.html?")+q.toString());
 </script></body></html>

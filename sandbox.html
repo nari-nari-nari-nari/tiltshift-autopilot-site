@@ -96,7 +96,7 @@ const PRIVACY_LABELS = {
 };
 
 $("connect").onclick = () => {
-  const state = Math.random().toString(36).slice(2);
+  const state = "sandbox-" + Math.random().toString(36).slice(2);
   sessionStorage.setItem("tt_state", state);
   const url = "https://www.tiktok.com/v2/auth/authorize/?" + new URLSearchParams({
     client_key: CONFIG.clientKey,
